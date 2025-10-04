@@ -1,2 +1,0 @@
-# Selena-quiz
-Lama,aka
