@@ -1,0 +1,160 @@
+// Helper: base64 unicode safe
+function b64EncodeUnicode(str) {
+  return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
+    function(match, p1) { return String.fromCharCode('0x' + p1); }));
+}
+function b64DecodeUnicode(str) {
+  return decodeURIComponent(Array.prototype.map.call(atob(str), function(c) {
+    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+  }).join(''));
+}
+
+const qsContainer = document.getElementById('questionsContainer');
+const addQ = document.getElementById('addQ');
+const createLink = document.getElementById('createLink');
+const ownerName = document.getElementById('ownerName');
+const linkBox = document.getElementById('linkBox');
+const resultLink = document.getElementById('resultLink');
+const copyLink = document.getElementById('copyLink');
+
+const takerSection = document.getElementById('taker');
+const creatorSection = document.getElementById('creator');
+const quizForm = document.getElementById('quizForm');
+const submitAnswers = document.getElementById('submitAnswers');
+const scoreBox = document.getElementById('scoreBox');
+const quizTitle = document.getElementById('quizTitle');
+const quizOwner = document.getElementById('quizOwner');
+
+function newQuestion(q='', a=''){
+  const id = Date.now() + Math.random().toString(36).slice(2,6);
+  const div = document.createElement('div');
+  div.className = 'question';
+  div.dataset.id = id;
+  div.innerHTML = `
+    <label>السؤال:
+      <input class="qtext" placeholder="مثلاً: لونها المفضل؟" value="${q.replaceAll('"','&quot;')}"/>
+    </label>
+    <label>الإجابة الصحيحة:
+      <input class="qans" placeholder="مثلاً: أزرق" value="${a.replaceAll('"','&quot;')}"/>
+    </label>
+    <div class="q-actions">
+      <button class="del">احذف</button>
+    </div>
+  `;
+  div.querySelector('.del').addEventListener('click', ()=>div.remove());
+  qsContainer.appendChild(div);
+  return div;
+}
+
+addQ.addEventListener('click', ()=> newQuestion());
+
+function collectData(){
+  const qDivs = Array.from(qsContainer.querySelectorAll('.question'));
+  const questions = qDivs.map(d=>{
+    const q = d.querySelector('.qtext').value.trim();
+    const a = d.querySelector('.qans').value.trim();
+    return {q,a};
+  }).filter(x=>x.q && x.a);
+  return {
+    owner: ownerName.value.trim()||'صديقتي',
+    title: `اختبار ${ownerName.value.trim()||'الصديقة'}`,
+    questions
+  };
+}
+
+createLink.addEventListener('click', ()=>{
+  const data = collectData();
+  if(data.questions.length === 0){ alert('لازم تضيف سؤال واحد على الأقل'); return; }
+  const json = JSON.stringify(data);
+  const code = b64EncodeUnicode(json);
+  const url = location.origin + location.pathname + '#data=' + code;
+  resultLink.value = url;
+  linkBox.hidden = false;
+});
+
+copyLink.addEventListener('click', async ()=>{
+  try{
+    await navigator.clipboard.writeText(resultLink.value);
+    copyLink.textContent = 'تم النسخ!';
+    setTimeout(()=>copyLink.textContent = 'انسخ الرابط',1500);
+  }catch(e){ alert('نسخ فشل — انسخ يدوياً'); }
+});
+
+// On load: check if hash has data => taker view
+function loadFromHash(){
+  const hash = location.hash || '';
+  if(!hash.includes('data=')) return false;
+  const code = hash.split('data=')[1];
+  try{
+    const json = b64DecodeUnicode(code);
+    const data = JSON.parse(json);
+    renderQuiz(data);
+    return true;
+  }catch(e){ console.error(e); return false; }
+}
+
+function renderQuiz(data){
+  creatorSection.hidden = true;
+  takerSection.hidden = false;
+  quizTitle.textContent = data.title || 'اختبار';
+  quizOwner.textContent = `خاص: ${data.owner || ''}`;
+  quizForm.innerHTML = '';
+  data.questions.forEach((item, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.innerHTML = `
+      <label>${idx+1}. ${escapeHtml(item.q)}
+        <input data-idx="${idx}" class="resp" placeholder="اكتب إجابتك هنا" />
+      </label>
+    `;
+    quizForm.appendChild(div);
+  });
+  submitAnswers.onclick = (e)=>{
+    e.preventDefault();
+    const answers = Array.from(quizForm.querySelectorAll('.resp')).map(inp=>inp.value.trim());
+    let correct = 0;
+    data.questions.forEach((q,i)=>{
+      if(!answers[i]) return;
+      if(normalize(answers[i]) === normalize(q.a)) correct++;
+    });
+    const total = data.questions.length;
+    scoreBox.hidden = false;
+    scoreBox.innerHTML = `<strong>نتيجتك: ${correct} / ${total}</strong>
+      <div class="small">${messageForScore(correct, total)}</div>`;
+    // Optional: show which أسئلة غلط و الإجابة الصحيحة
+    const detail = document.createElement('div');
+    detail.className = 'small';
+    detail.style.marginTop = '8px';
+    detail.innerHTML = data.questions.map((q,i)=>{
+      const your = escapeHtml(answers[i]||'—');
+      const ok = normalize(answers[i]) === normalize(q.a);
+      return `<div>${i+1}. ${escapeHtml(q.q)} — <strong>${ok? 'صح':'خطأ'}</strong><br/>
+        إجابتك: ${your} — الصحيحة: ${escapeHtml(q.a)}</div>`;
+    }).join('');
+    scoreBox.appendChild(detail);
+    window.scrollTo({top:scoreBox.offsetTop-20, behavior:'smooth'});
+  };
+}
+
+function normalize(s){
+  if(!s) return '';
+  return s.toString().toLowerCase().replace(/\s+/g,' ').replace(/[^\w\u0600-\u06FF\s]+/g,'').trim();
+}
+function messageForScore(c,t){
+  const p = Math.round(100*c/t);
+  if(p===100) return 'مبروك! هذه الصديقة فعلاً تعرفها تماماً 🎉';
+  if(p>=70) return 'قوية! تعرفها جيداً.';
+  if(p>=40) return 'أوشك على الفهم، لكن قد تحتاج التذكير.';
+  return 'لا تقلق — يعني عندها مفاجآت تنتظرها!';
+}
+function escapeHtml(s){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+// Pre-fill a few sample questions
+newQuestion('ما لونها المفضل؟','أزرق');
+newQuestion('ما أكلة تحبها؟','بيتزا');
+newQuestion('وش مسلسلها المفضل؟','ناروتو');
+
+// If URL has data, render quiz
+if(!loadFromHash()){
+  // show creator by default
+}

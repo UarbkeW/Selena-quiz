@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>هدية - من يعرفني أكثر</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1 id="title">من يعرفني أكثر — هدية</h1>
+      <p id="subtitle">اصنع اختبارك وشارك الرابط مع صديقاتك</p>
+    </header>
+
+    <section id="creator" class="card">
+      <h2>أنشئ الاختبار</h2>
+      <label>اسم صاحبة الهدية:
+        <input id="ownerName" placeholder="مثلاً: سارة" />
+      </label>
+
+      <div id="questionsContainer"></div>
+
+      <div class="row">
+        <button id="addQ">اضف سؤال</button>
+        <button id="createLink" class="primary">انشئ رابط</button>
+      </div>
+
+      <div class="small">ملاحظة: الرابط سيحمل بيانات الاختبار مشفرة، لا تشاركها إلا مع من تريد.</div>
+      <div id="linkBox" class="linkbox" hidden>
+        <input id="resultLink" readonly />
+        <button id="copyLink">انسخ الرابط</button>
+      </div>
+    </section>
+
+    <section id="taker" class="card" hidden>
+      <h2 id="quizTitle"></h2>
+      <p id="quizOwner"></p>
+      <form id="quizForm"></form>
+      <div class="row">
+        <button id="submitAnswers" class="primary">أرسل الأجوبة</button>
+      </div>
+      <div id="scoreBox" hidden class="result"></div>
+    </section>
+
+    <footer>
+      <small>صنعته لك — بسيط، حلو، ومباشر.</small>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

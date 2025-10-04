@@ -1,0 +1,26 @@
+:root{
+  --bg:#fbfbfc; --card:#fff; --accent:#0b62d6; --text:#111;
+  --muted:#666;
+  font-family: "Arial", "Noto Sans Arabic", sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f7f9fc,#eef3ff);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+main{width:100%;max-width:720px}
+header{text-align:center;margin-bottom:14px}
+h1{margin:6px 0;font-size:22px}
+#subtitle{color:var(--muted);margin:0 0 10px}
+.card{background:var(--card);padding:16px;border-radius:10px;box-shadow:0 6px 20px rgba(10,30,80,0.06);margin-bottom:12px}
+label{display:block;margin:8px 0;font-size:14px}
+input[type="text"], input[type="url"], textarea, input[type="number"]{
+  width:100%;padding:10px;border-radius:8px;border:1px solid #e2e8f0;margin-top:6px
+}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px}
+button{padding:10px 12px;border-radius:8px;border:0;background:#ddd;cursor:pointer}
+button.primary{background:var(--accent);color:white}
+.question{border:1px dashed #e6eefc;padding:10px;border-radius:8px;margin-top:8px;background:rgba(11,98,214,0.03)}
+.q-actions{display:flex;gap:8px;margin-top:8px}
+.small{color:var(--muted);font-size:13px;margin-top:8px}
+.linkbox{display:flex;gap:8px;margin-top:10px}
+.linkbox input{flex:1}
+.result{padding:12px;border-radius:8px;background:#f1f8ff;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:8px}
